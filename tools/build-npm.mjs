@@ -12,7 +12,9 @@ for (const name of ['bin','lib','skills','LICENSE','VERSION','package.json']) fs
   filter: source => !source.split(path.sep).includes('__pycache__') && !/\.py[co]$/.test(source)
 });
 fs.mkdirSync(path.join(output,'docs'));
-fs.copyFileSync(path.join(root,'docs/npm-installation.md'),path.join(output,'docs/npm-installation.md'));
+for (const name of ['npm-installation.md', 'compatibility.md']) {
+  fs.copyFileSync(path.join(root, 'docs', name), path.join(output, 'docs', name));
+}
 const base='https://github.com/theihtishaam/exactwork-skills/blob/main/';
 const raw='https://raw.githubusercontent.com/theihtishaam/exactwork-skills/main/';
 let readme=fs.readFileSync(path.join(root,'README.md'),'utf8');

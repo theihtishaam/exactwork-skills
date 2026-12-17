@@ -121,3 +121,26 @@ test('CLI verifies an installed selection and refuses incompatible flags', t => 
   assert.equal(cli(['install', ...args, '--all-agents']).status, 2);
   assert.equal(cli(['install', '--unknown']).status, 2);
 });
+
+test('npm staging and pack include the install guide and linked compatibility matrix', t => {
+  const {root} = fixture(t);
+  const stage = path.join(root, 'stage');
+  const build = spawnSync(process.execPath, [path.join(repo, 'tools/build-npm.mjs'), stage], {encoding: 'utf8'});
+  assert.equal(build.status, 0, build.stderr);
+  const documents = ['docs/npm-installation.md', 'docs/compatibility.md'];
+  for (const file of documents) {
+    assert.deepEqual(fs.readFileSync(path.join(stage, file)), fs.readFileSync(path.join(repo, file)));
+  }
+  // Use the npm CLI running this script, avoiding a shell or platform-specific wrapper.
+  const npmCli = process.env.npm_execpath;
+  assert.ok(npmCli, 'Run the packaging regression with npm test');
+  const pack = spawnSync(process.execPath, [npmCli, 'pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: stage,
+    encoding: 'utf8',
+  });
+  assert.equal(pack.status, 0, pack.stderr);
+  const [{files}] = JSON.parse(pack.stdout);
+  for (const file of documents) {
+    assert.ok(files.some(entry => entry.path === file), `Missing from the pack: ${file}`);
+  }
+});
